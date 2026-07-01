@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página de Futebol - Alessandro</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      background: radial-gradient(circle at top, rgba(255,255,255,0.12), transparent 22%),
+                  linear-gradient(180deg, #000000 0%, #111111 30%, #1c1c1c 100%);
+    }
+    .stadium {
+      position: relative;
+      overflow: hidden;
+      min-height: 260px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), transparent 40%),
+                  url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260"%3E%3Crect width="1200" height="260" fill="%23000000" /%3E%3Cpath d="M0 220 C300 180 900 180 1200 220 L1200 260 L0 260 Z" fill="%23333333" opacity="0.4"/%3E%3Cpath d="M0 180 C300 140 900 140 1200 180 L1200 260 L0 260 Z" fill="%23333333" opacity="0.25"/%3E%3C/svg%3E');
+      background-size: cover;
+      background-position: center;
+      padding: 32px 16px;
+    }
+    .stadium::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.12), transparent 50%);
+      pointer-events: none;
+    }
+    .stadium-content {
+      position: relative;
+      max-width: 1100px;
+      margin: 0 auto;
+      text-align: center;
+      z-index: 1;
+    }
+    .logo {
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 10px 18px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      background: rgba(255,255,255,0.04);
+    }
+    .stadium h1 {
+      font-size: clamp(2.2rem, 4vw, 4rem);
+      margin: 0;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .stadium p {
+      margin: 16px auto 0;
+      max-width: 720px;
+      font-size: 1rem;
+      color: #dcdcdc;
+    }
+    main {
+      max-width: 1100px;
+      margin: -80px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .panel {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      backdrop-filter: blur(8px);
+    }
+    .panel.full {
+      grid-column: 1 / -1;
+    }
+    .panel h2 {
+      margin-top: 0;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+    .match-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .team {
+      width: 40%;
+      text-align: center;
+    }
+    .team strong {
+      display: block;
+      font-size: 1.1rem;
+      margin-top: 8px;
+      letter-spacing: 0.04em;
+    }
+    .score {
+      width: 20%;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .ball {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 25%, #000000 26%, #000000 32%, #ffffff 33%, #ffffff 40%, #000000 41%, #000000 50%, #ffffff 51%, #ffffff 65%, #000000 66%, #000000 100%);
+      margin: 0 auto;
+      box-shadow: inset 0 0 6px rgba(0,0,0,0.4);
+    }
+    .stats {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .stats div {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e6e6e6;
+    }
+    .editable-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .editable-table th,
+    .editable-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      color: #f4f4f4;
+    }
+    .editable-table th {
+      background: rgba(255,255,255,0.08);
+      text-align: left;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .editable-table td {
+      background: rgba(255,255,255,0.04);
+    }
+    .editable-table td[contenteditable="true"] {
+      cursor: text;
+    }
+    .editable-note {
+      margin-top: 12px;
+      color: #c5c5c5;
+      font-size: 0.95rem;
+    }
+    .news-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .news-list li {
+      padding: 16px 16px 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #dcdcdc;
+    }
+    .news-list li:last-child {
+      border-bottom: none;
+    }
+    .news-list strong {
+      display: block;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    footer {
+      text-align: center;
+      padding: 24px 16px 40px;
+      color: #a6a6a6;
+    }
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        margin-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="stadium">
+    <div class="stadium-content">
+      <span class="logo">Fan Page</span>
+      <h1>Alessandro Stadium</h1>
+      <p>Seu site com visual de futebol, notícias do jogo, placar e informações de estádio.</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="panel full">
+      <h2>Campeonato de 20 Times</h2>
+      <p class="editable-note">Tabela do campeonato em formato moderno. Clique nas células para editar resultados, pontos e desempenho.</p>
+      <div style="overflow-x:auto;">
+        <table class="editable-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>P</th>
+              <th>J</th>
+              <th>V</th>
+              <th>E</th>
+              <th>D</th>
+              <th>GP</th>
+              <th>GC</th>
+              <th>SG</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td contenteditable="true">Alessandro FC</td><td contenteditable="true">58</td><td contenteditable="true">28</td><td contenteditable="true">18</td><td contenteditable="true">4</td><td contenteditable="true">6</td><td contenteditable="true">56</td><td contenteditable="true">24</td><td contenteditable="true">32</td></tr>
+            <tr><td>2</td><td contenteditable="true">Rival United</td><td contenteditable="true">54</td><td contenteditable="true">28</td><td contenteditable="true">16</td><td contenteditable="true">6</td><td contenteditable="true">6</td><td contenteditable="true">49</td><td contenteditable="true">28</td><td contenteditable="true">21</td></tr>
+            <tr><td>3</td><td contenteditable="true">Nova Vitória</td><td contenteditable="true">51</td><td contenteditable="true">28</td><td contenteditable="true">15</td><td contenteditable="true">6</td><td contenteditable="true">7</td><td contenteditable="true">48</td><td contenteditable="true">30</td><td contenteditable="true">18</td></tr>
+            <tr><td>4</td><td contenteditable="true">Goleada SC</td><td contenteditable="true">49</td><td contenteditable="true">28</td><td contenteditable="true">14</td><td contenteditable="true">7</td><td contenteditable="true">7</td><td contenteditable="true">45</td><td contenteditable="true">31</td><td contenteditable="true">14</td></tr>
+            <tr><td>5</td><td contenteditable="true">Torcida FC</td><td contenteditable="true">47</td><td contenteditable="true">28</td><td contenteditable="true">13</td><td contenteditable="true">8</td><td contenteditable="true">7</td><td contenteditable="true">41</td><td contenteditable="true">29</td><td contenteditable="true">12</td></tr>
+            <tr><td>6</td><td contenteditable="true">Estrela Negra</td><td contenteditable="true">44</td><td contenteditable="true">28</td><td contenteditable="true">12</td><td contenteditable="true">8</td><td contenteditable="true">8</td><td contenteditable="true">39</td><td contenteditable="true">32</td><td contenteditable="true">7</td></tr>
+            <tr><td>7</td><td contenteditable="true">Campo Verde</td><td contenteditable="true">42</td><td contenteditable="true">28</td><td contenteditable="true">12</td><td contenteditable="true">6</td><td contenteditable="true">10</td><td contenteditable="true">36</td><td contenteditable="true">30</td><td contenteditable="true">6</td></tr>
+            <tr><td>8</td><td contenteditable="true">Fúria Branca</td><td contenteditable="true">40</td><td contenteditable="true">28</td><td contenteditable="true">11</td><td contenteditable="true">7</td><td contenteditable="true">10</td><td contenteditable="true">34</td><td contenteditable="true">31</td><td contenteditable="true">3</td></tr>
+            <tr><td>9</td><td contenteditable="true">Clube Central</td><td contenteditable="true">38</td><td contenteditable="true">28</td><td contenteditable="true">10</td><td contenteditable="true">8</td><td contenteditable="true">10</td><td contenteditable="true">33</td><td contenteditable="true">32</td><td contenteditable="true">1</td></tr>
+            <tr><td>10</td><td contenteditable="true">Azulão</td><td contenteditable="true">36</td><td contenteditable="true">28</td><td contenteditable="true">10</td><td contenteditable="true">6</td><td contenteditable="true">12</td><td contenteditable="true">31</td><td contenteditable="true">33</td><td contenteditable="true">-2</td></tr>
+            <tr><td>11</td><td contenteditable="true">Forte FC</td><td contenteditable="true">34</td><td contenteditable="true">28</td><td contenteditable="true">9</td><td contenteditable="true">7</td><td contenteditable="true">12</td><td contenteditable="true">29</td><td contenteditable="true">30</td><td contenteditable="true">-1</td></tr>
+            <tr><td>12</td><td contenteditable="true">Vale Grande</td><td contenteditable="true">32</td><td contenteditable="true">28</td><td contenteditable="true">8</td><td contenteditable="true">8</td><td contenteditable="true">12</td><td contenteditable="true">27</td><td contenteditable="true">30</td><td contenteditable="true">-3</td></tr>
+            <tr><td>13</td><td contenteditable="true">Bola na Rede</td><td contenteditable="true">30</td><td contenteditable="true">28</td><td contenteditable="true">8</td><td contenteditable="true">6</td><td contenteditable="true">14</td><td contenteditable="true">28</td><td contenteditable="true">34</td><td contenteditable="true">-6</td></tr>
+            <tr><td>14</td><td contenteditable="true">Mata-Mata</td><td contenteditable="true">28</td><td contenteditable="true">28</td><td contenteditable="true">7</td><td contenteditable="true">7</td><td contenteditable="true">14</td><td contenteditable="true">25</td><td contenteditable="true">33</td><td contenteditable="true">-8</td></tr>
+            <tr><td>15</td><td contenteditable="true">Raça Verde</td><td contenteditable="true">26</td><td contenteditable="true">28</td><td contenteditable="true">7</td><td contenteditable="true">5</td><td contenteditable="true">16</td><td contenteditable="true">24</td><td contenteditable="true">35</td><td contenteditable="true">-11</td></tr>
+            <tr><td>16</td><td contenteditable="true">Boa Marca</td><td contenteditable="true">24</td><td contenteditable="true">28</td><td contenteditable="true">6</td><td contenteditable="true">6</td><td contenteditable="true">16</td><td contenteditable="true">22</td><td contenteditable="true">36</td><td contenteditable="true">-14</td></tr>
+            <tr><td>17</td><td contenteditable="true">Lance Final</td><td contenteditable="true">22</td><td contenteditable="true">28</td><td contenteditable="true">5</td><td contenteditable="true">7</td><td contenteditable="true">16</td><td contenteditable="true">20</td><td contenteditable="true">37</td><td contenteditable="true">-17</td></tr>
+            <tr><td>18</td><td contenteditable="true">Torcida Jovem</td><td contenteditable="true">20</td><td contenteditable="true">28</td><td contenteditable="true">5</td><td contenteditable="true">5</td><td contenteditable="true">18</td><td contenteditable="true">22</td><td contenteditable="true">39</td><td contenteditable="true">-17</td></tr>
+            <tr><td>19</td><td contenteditable="true">Grito FC</td><td contenteditable="true">18</td><td contenteditable="true">28</td><td contenteditable="true">4</td><td contenteditable="true">6</td><td contenteditable="true">18</td><td contenteditable="true">18</td><td contenteditable="true">42</td><td contenteditable="true">-24</td></tr>
+            <tr><td>20</td><td contenteditable="true">Desafio SC</td><td contenteditable="true">16</td><td contenteditable="true">28</td><td contenteditable="true">4</td><td contenteditable="true">4</td><td contenteditable="true">20</td><td contenteditable="true">17</td><td contenteditable="true">44</td><td contenteditable="true">-27</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Destaques do Campeonato</h2>
+      <table class="editable-table">
+        <thead>
+          <tr>
+            <th>Ranking</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Campeão</td><td contenteditable="true">Alessandro FC</td></tr>
+          <tr><td>Artilheiro</td><td contenteditable="true">João Silva - 22 gols</td></tr>
+          <tr><td>Melhor defesa</td><td contenteditable="true">Alessandro FC - 24 gols sofridos</td></tr>
+          <tr><td>Maior vitória</td><td contenteditable="true">Alessandro FC 5 x 0 Desafio SC</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel full">
+      <h2>Resumo da Temporada</h2>
+      <p class="editable-note">Edite este resumo para descrever a campanha, prioridades e próximos desafios da liga.</p>
+      <table class="editable-table">
+        <thead>
+          <tr>
+            <th>Aspecto</th>
+            <th>Descrição</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td contenteditable="true">Fase atual</td><td contenteditable="true">Rodada 28 de 38</td></tr>
+          <tr><td contenteditable="true">Líder</td><td contenteditable="true">Alessandro FC</td></tr>
+          <tr><td contenteditable="true">Clássico</td><td contenteditable="true">Alessandro FC x Rival United</td></tr>
+          <tr><td contenteditable="true">Próxima rodada</td><td contenteditable="true">Alessandro FC vs Nova Vitória</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Alessandro Stadium | Página de futebol criada para você.</p>
+  </footer>
+</body>
+</html>
